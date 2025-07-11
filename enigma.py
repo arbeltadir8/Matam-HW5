@@ -1,4 +1,5 @@
 import json
+import sys
 
 
 class Enigma:
@@ -76,3 +77,34 @@ def load_enigma_from_path(path):
 
     return Enigma(my_hash_map, my_wheels, my_reflector_map)
 
+if __name__ == "__main__":
+    config_path, input_path, output_path = "", "", ""
+    for i in range(1, len(sys.argv), 2):
+        if sys.argv[i] == "-c":
+            config_path = sys.argv[i + 1]
+        elif sys.argv[i] == "-i":
+            input_path = sys.argv[i + 1]
+        elif sys.argv[i] == "-o":
+            output_path = sys.argv[i + 1]
+        else:
+            print(f"Usage: python3 enigma.py -c {config_path} -i {input_path} -o {output_path}", sys.stderr)
+            exit(1)
+    if config_path == "" or input_path == "":
+        print(f"Usage: python3 enigma.py -c {config_path} -i {input_path} -o {output_path}", sys.stderr)
+        exit(1)
+    try:
+        enigma = load_enigma_from_path(config_path)
+    except JSONFileException:
+        print("The enigma script has encountered an error", sys.stderr)
+        exit(1)
+    input_file = open(input_path, "r")
+    if output_path != "":
+        try:
+            output_file = open(output_path, "w")
+        except all:
+            print("The enigma script has encountered an error", sys.stderr)
+            exit(1)
+    else:
+        output_file = sys.stdout
+    for line in input_file:
+        print(enigma.encrypt(line) + "\n", file = output_file)
