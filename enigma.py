@@ -1,3 +1,5 @@
+import json
+
 
 class Enigma:
     def __init__(self, hash_map, wheels, reflector_map):
@@ -5,8 +7,7 @@ class Enigma:
         self.wheels = wheels
         self.reflector_map = reflector_map
 
-    def encrypt(self, message):
-        pass
+
 
     def encrypt_char(self, c, iteration_number):
         if (not c.isalpha()) or (not c.islower()):
@@ -47,7 +48,31 @@ class Enigma:
         else:
             self.wheels[C] = 0
 
+    def encrypt(self, message):
+        base_wheels = self.wheels
+        encrypt_message = []
+        iteration_num = 0
+        for letter in message:
+            encrypt , iteration_num = self.encrypt_char(letter , iteration_num)
+            encrypt_message.append(encrypt)
+        self.wheels = base_wheels
+        return ''.join(encrypt)
 
+
+
+class JSONFileException(ValueError):
+        pass
 
 def load_enigma_from_path(path):
-    pass
+    try:
+        with open(path, 'r') as file:
+            dict = json.load(file)
+
+        my_hash_map = dict["hash_map"]
+        my_wheels = dict["wheels"]
+        my_reflector_map = dict["reflector_map"]
+    except (KeyError, IOError, ValueError):
+        raise JSONFileException()
+
+    return Enigma(my_hash_map, my_wheels, my_reflector_map)
+
