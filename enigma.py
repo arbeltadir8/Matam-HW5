@@ -9,6 +9,11 @@ class Enigma:
         self.reflector_map = reflector_map
 
 
+    def get_key_by_value(self, num):
+        for key, value in self.hash_map.items():
+            if value == num:
+                return key
+        return None
 
     def encrypt_char(self, c, iteration_number):
         if (not c.isalpha()) or (not c.islower()):
@@ -22,7 +27,7 @@ class Enigma:
         else:
             i+=1
         i %= NUMOFLETTERS
-        c1 = self.hash_map[i]
+        c1 = self.get_key_by_value(i)
         c2 = self.reflector_map[c1]
         i = self.hash_map[c2]
         if hash_val != 0:
@@ -31,12 +36,12 @@ class Enigma:
             i -= 1
         iteration_number += 1
         self.update_wheels(iteration_number)
-        return self.hash_map[i % NUMOFLETTERS], iteration_number
+        return self.get_key_by_value(i % 26), iteration_number
 
     def update_wheels(self, iteration_number):
         A, B, C = 0, 1, 2
         self.wheels[A] +=1
-        if self.wheels[A] == 8:
+        if self.wheels[A] > 8:
             self.wheels[A] = 1
         if iteration_number % 2 == 0:
             self.wheels[B] *= 2
@@ -50,14 +55,14 @@ class Enigma:
             self.wheels[C] = 0
 
     def encrypt(self, message):
-        base_wheels = self.wheels
+        base_wheels = list(self.wheels)
         encrypt_message = []
         iteration_num = 0
         for letter in message:
-            encrypt , iteration_num = self.encrypt_char(letter , iteration_num)
+            encrypt, iteration_num = self.encrypt_char(letter, iteration_num)
             encrypt_message.append(encrypt)
         self.wheels = base_wheels
-        return ''.join(encrypt)
+        return ''.join(encrypt_message)
 
 
 
@@ -107,4 +112,6 @@ if __name__ == "__main__":
     else:
         output_file = sys.stdout
     for line in input_file:
-        print(enigma.encrypt(line) + "\n", file = output_file)
+        print(enigma.encrypt(line), file = output_file, end = "")
+    input_file.close()
+    output_file.close()
