@@ -15,10 +15,10 @@ class Enigma:
                 return key
         return None
 
-    def encrypt_char(self, c, iteration_number):
+    def encrypt_char(self, c, alpha_count):
         if (not c.isalpha()) or (not c.islower()):
-            self.update_wheels(iteration_number)
-            return c, iteration_number
+            self.update_wheels(alpha_count)
+            return c, alpha_count
         NUMOFLETTERS, A, B ,C = 26, 0, 1, 2
         i = self.hash_map[c]
         hash_val = (2*self.wheels[A] - self.wheels[B] + self.wheels[C])
@@ -34,9 +34,9 @@ class Enigma:
             i -= hash_val
         else:
             i -= 1
-        iteration_number += 1
-        self.update_wheels(iteration_number)
-        return self.get_key_by_value(i % 26), iteration_number
+        alpha_count += 1
+        self.update_wheels(alpha_count)
+        return self.get_key_by_value(i % 26), alpha_count
 
     def update_wheels(self, iteration_number):
         A, B, C = 0, 1, 2
@@ -92,22 +92,31 @@ if __name__ == "__main__":
         elif sys.argv[i] == "-o":
             output_path = sys.argv[i + 1]
         else:
-            print(f"Usage: python3 enigma.py -c {config_path} -i {input_path} -o {output_path}", sys.stderr)
+            print(f"Usage: python3 enigma.py -c "f"{config_path} -i "
+                  f"{input_path} -o {output_path}",file = sys.stderr)
             exit(1)
     if config_path == "" or input_path == "":
-        print(f"Usage: python3 enigma.py -c {config_path} -i {input_path} -o {output_path}", sys.stderr)
+        print(f"Usage: python3 enigma.py -c "f"{config_path}"
+              f" -i {input_path} -o {output_path}",file= sys.stderr)
         exit(1)
     try:
         enigma = load_enigma_from_path(config_path)
     except JSONFileException:
-        print("The enigma script has encountered an error", sys.stderr)
+        print("The enigma script has encountered an error", file = sys.stderr)
         exit(1)
-    input_file = open(input_path, "r")
+
+    try:
+        input_file = open(input_path, "r")
+    except Exception:
+        print("The enigma script has encountered an error", file=sys.stderr)
+        exit(1)
+
     if output_path != "":
         try:
             output_file = open(output_path, "w")
-        except all:
-            print("The enigma script has encountered an error", sys.stderr)
+        except Exception:
+            print("The enigma script has encountered an "
+                  "error", file = sys.stderr)
             exit(1)
     else:
         output_file = sys.stdout
